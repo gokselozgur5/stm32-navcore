@@ -78,4 +78,12 @@ mod tests {
         assert!((f.update(100.0) - 100.0).abs() < 1e-6);
         assert!((f.update(11.0) - 11.0).abs() < 1e-6);
     }
+
+    #[test]
+    fn median_filter_warmup_window_behavior() {
+        let mut f = MedianFilter::<5>::new();
+        assert!((f.update(5.0) - 5.0).abs() < 1e-6);
+        assert!((f.update(1.0) - 5.0).abs() < 1e-6);
+        assert!((f.update(3.0) - 3.0).abs() < 1e-6);
+    }
 }
