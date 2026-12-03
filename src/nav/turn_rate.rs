@@ -262,4 +262,12 @@ mod tests {
         assert!((rate_rad * RAD_TO_DEG - rate_deg).abs() < 1e-4);
         assert!(rate_rad > 0.0);
     }
+
+    #[test]
+    fn turn_rate_rejects_invalid_inputs() {
+        assert_eq!(turn_rate_rad_s(0.0, 0.3, STANDARD_GRAVITY_MPS2), Err(TurnRateError::InvalidAirspeed));
+        assert_eq!(turn_rate_rad_s(-10.0, 0.3, STANDARD_GRAVITY_MPS2), Err(TurnRateError::InvalidAirspeed));
+        assert_eq!(turn_rate_rad_s(50.0, 0.3, 0.0), Err(TurnRateError::InvalidGravity));
+        assert_eq!(turn_rate_rad_s(f32::NAN, 0.3, STANDARD_GRAVITY_MPS2), Err(TurnRateError::NonFinite));
+    }
 }
