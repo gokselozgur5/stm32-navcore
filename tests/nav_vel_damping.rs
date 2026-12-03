@@ -21,3 +21,19 @@ fn vel_damping_config_validation() {
         VelDampingError::InvalidGateThreshold
     );
 }
+
+#[test]
+fn damp_velocity_step_decays_and_validates() {
+    let damped = damp_velocity_step([10.0, -4.0, 2.0], 10.0, 10.0).unwrap();
+    let expected_factor = libm::expf(-1.0);
+    assert!((damped[0] - 10.0 * expected_factor).abs() < 1e-5);
+    assert!((damped[1] + 4.0 * expected_factor).abs() < 1e-5);
+    assert_eq!(
+        damp_velocity_step([1.0, 0.0, 0.0], 10.0, 0.0).unwrap_err(),
+        VelDampingError::InvalidSampleInterval
+    );
+    assert_eq!(
+        damp_velocity_step([f32::NAN, 0.0, 0.0], 10.0, 0.1).unwrap_err(),
+        VelDampingError::NonFinite
+    );
+}
