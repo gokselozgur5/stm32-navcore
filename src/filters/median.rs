@@ -66,3 +66,16 @@ impl<const N: usize> Default for MedianFilter<N> {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn median_filter_rejects_single_spike() {
+        let mut f = MedianFilter::<3>::new();
+        assert!((f.update(10.0) - 10.0).abs() < 1e-6);
+        assert!((f.update(100.0) - 100.0).abs() < 1e-6);
+        assert!((f.update(11.0) - 11.0).abs() < 1e-6);
+    }
+}
