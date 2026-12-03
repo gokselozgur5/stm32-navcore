@@ -37,3 +37,12 @@ fn damp_velocity_step_decays_and_validates() {
         VelDampingError::NonFinite
     );
 }
+
+#[test]
+fn calculate_innovation_computes_vector_and_norm() {
+    let (innov, norm) = calculate_innovation([1.0, 2.0, -1.0], [4.0, 6.0, -1.0]).unwrap();
+    assert!((innov[0] - 3.0).abs() < 1e-6);
+    assert!((innov[1] - 4.0).abs() < 1e-6);
+    assert!((innov[2] - 0.0).abs() < 1e-6);
+    assert!((norm - 5.0).abs() < 1e-6);
+}
