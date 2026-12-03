@@ -41,3 +41,14 @@ fn compensated_altitude_isa_temp_matches_uncompensated() {
         .expect("ISA sea-level should succeed");
     assert!(alt.abs() < 1e-4);
 }
+
+use stm32_navcore::sensors::baro::BaroFilter;
+
+#[test]
+fn baro_filter_initializes_and_smooths_within_gate() {
+    let mut filter = BaroFilter::new(0.5, 5.0, 2);
+    assert_eq!(filter.update(f32::NAN), None);
+    assert_eq!(filter.update(100.0), Some(100.0));
+    let next = filter.update(102.0).expect("within gate should update");
+    assert!((next - 101.0).abs() < 1e-5);
+}
