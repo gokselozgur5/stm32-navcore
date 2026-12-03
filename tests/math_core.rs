@@ -17,3 +17,17 @@ fn quaternion_identity_and_normalize_preserve_unit_norm() {
     let zero = Quaternion::new(0.0, 0.0, 0.0, 0.0);
     assert_eq!(zero.normalize(), Err(MathError::InvalidNorm));
 }
+
+use stm32_navcore::math::pressure_hpa_to_altitude_m;
+
+#[test]
+fn pressure_hpa_to_altitude_m_rejects_nonpositive_inputs() {
+    assert_eq!(
+        pressure_hpa_to_altitude_m(0.0, 1013.25),
+        Err(MathError::InvalidPressure)
+    );
+    assert_eq!(
+        pressure_hpa_to_altitude_m(1013.25, -1.0),
+        Err(MathError::InvalidPressure)
+    );
+}
