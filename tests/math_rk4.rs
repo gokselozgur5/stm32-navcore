@@ -49,3 +49,12 @@ fn rk4_step_integrates_vector_harmonic_oscillator() {
     assert!((y[0] - libm::cosf(1.0)).abs() < 1e-5);
     assert!((y[1] + libm::sinf(1.0)).abs() < 1e-5);
 }
+
+#[test]
+fn rk4_step_rejects_zero_or_negative_dt() {
+    let y = [0.0f32; 2];
+    assert_eq!(
+        rk4_step(0.0, &y, -0.01, |_, _, _| {}).unwrap_err(),
+        Rk4Error::InvalidTimeStep
+    );
+}
