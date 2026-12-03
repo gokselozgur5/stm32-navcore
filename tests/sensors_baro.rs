@@ -13,11 +13,11 @@ fn baro_measurement_sea_level_is_zero() {
 fn baro_measurement_rejects_nonpositive_pressure() {
     assert_eq!(
         BaroMeasurement::from_pressure(0.0, ISA_SEA_LEVEL_HPA, 0.25),
-        Err(MathError::InvalidInput)
+        Err(MathError::InvalidPressure)
     );
     assert_eq!(
         BaroMeasurement::from_pressure(-10.0, ISA_SEA_LEVEL_HPA, 0.25),
-        Err(MathError::InvalidInput)
+        Err(MathError::InvalidPressure)
     );
 }
 
