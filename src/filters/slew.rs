@@ -142,4 +142,9 @@ mod tests {
         assert!((db.apply(0.42) - 0.42).abs() < 1e-6);
         assert!((db.apply(-0.42) + 0.42).abs() < 1e-6);
     }
+
+    #[test]
+    fn symmetric_deadband_rejects_nan_threshold() {
+        assert_eq!(SymmetricDeadband::new(f32::NAN).unwrap_err(), SlewError::InvalidParameter);
+    }
 }
