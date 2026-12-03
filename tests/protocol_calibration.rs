@@ -39,3 +39,15 @@ fn calibration_block_rejects_small_buffer_on_serialize() {
         ProtocolError::BufferTooSmall
     );
 }
+
+#[test]
+fn calibration_block_rejects_corrupted_crc() {
+    let block = CalibrationBlock::default_calibrated();
+    let mut buf = [0u8; CalibrationBlock::TOTAL_SIZE];
+    block.serialize(&mut buf).unwrap();
+    buf[CalibrationBlock::TOTAL_SIZE - 1] ^= 0xFF;
+    assert_eq!(
+        CalibrationBlock::deserialize(&buf).unwrap_err(),
+        ProtocolError::CrcMismatch
+    );
+}
