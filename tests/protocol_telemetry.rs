@@ -38,3 +38,18 @@ fn nav_telemetry_validate_finite_rejects_nan_and_inf() {
     pkt.euler_rad[2] = f32::INFINITY;
     assert_eq!(pkt.validate_finite(), Err(ProtocolError::NonFiniteFloat));
 }
+
+#[test]
+fn nav_telemetry_serialize_raw_encodes_timestamp_and_status() {
+    let pkt = NavTelemetry {
+        timestamp_ms: 0x0102_0304,
+        pos_ned_m: [0.0; 3],
+        vel_ned_mps: [0.0; 3],
+        euler_rad: [0.0; 3],
+        status: 0xAB,
+    };
+    let mut raw = [0u8; NavTelemetry::RAW_SIZE];
+    pkt.serialize_raw(&mut raw).expect("valid telemetry should serialize");
+    assert_eq!(&raw[0..4], &[0x01, 0x02, 0x03, 0x04]);
+    assert_eq!(raw[40], 0xAB);
+}
