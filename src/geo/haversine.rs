@@ -59,3 +59,20 @@ pub fn haversine(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> Result<Haversine
         bearing_rad,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn haversine_rejects_invalid_and_handles_zero_antipodal() {
+        assert_eq!(haversine(f64::NAN, 0.0, 0.0, 0.0), Err(GeoError::NonFinite));
+        assert_eq!(haversine(2.0, 0.0, 0.0, 0.0), Err(GeoError::InvalidLatitude));
+
+        let zero = haversine(0.5, 0.5, 0.5, 0.5).unwrap();
+        assert!(zero.distance_m.abs() < 1e-9);
+
+        let anti = haversine(0.0, 0.0, 0.0, core::f64::consts::PI).unwrap();
+        assert!((anti.distance_m - core::f64::consts::PI * EARTH_RADIUS_M).abs() < 1e-3);
+    }
+}
