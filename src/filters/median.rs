@@ -86,4 +86,13 @@ mod tests {
         assert!((f.update(1.0) - 5.0).abs() < 1e-6);
         assert!((f.update(3.0) - 3.0).abs() < 1e-6);
     }
+
+    #[test]
+    fn median_filter_reset_clears_history() {
+        let mut f = MedianFilter::<3>::new();
+        f.update(100.0);
+        f.update(100.0);
+        f.reset();
+        assert!((f.update(2.0) - 2.0).abs() < 1e-6);
+    }
 }
