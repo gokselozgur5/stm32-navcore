@@ -121,4 +121,10 @@ mod tests {
         assert!((db.apply(1.25) - 0.75).abs() < 1e-6);
         assert!((db.apply(-1.25) + 0.75).abs() < 1e-6);
     }
+
+    #[test]
+    fn slew_limiter_rejects_negative_parameters() {
+        assert_eq!(SlewRateLimiter::new(-1.0, 0.1).unwrap_err(), SlewError::InvalidParameter);
+        assert_eq!(SlewRateLimiter::new(10.0, -0.01).unwrap_err(), SlewError::InvalidParameter);
+    }
 }
