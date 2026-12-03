@@ -48,3 +48,20 @@ fn slew_rate_limiter_reset_reinitializes_state() {
     limiter.reset();
     assert!((limiter.update(-15.0) + 15.0).abs() < 1e-6);
 }
+
+use stm32_navcore::filters::slew::SymmetricDeadband;
+
+#[test]
+fn symmetric_deadband_maps_inside_and_shifts_outside() {
+    assert_eq!(
+        SymmetricDeadband::new(-0.01).unwrap_err(),
+        SlewError::InvalidParameter
+    );
+    let db = SymmetricDeadband::new(0.25).unwrap();
+    assert!((db.threshold() - 0.25).abs() < 1e-6);
+    assert!((db.apply(0.0) - 0.0).abs() < 1e-6);
+    assert!((db.apply(0.25) - 0.0).abs() < 1e-6);
+    assert!((db.apply(-0.25) - 0.0).abs() < 1e-6);
+    assert!((db.apply(1.0) - 0.75).abs() < 1e-6);
+    assert!((db.apply(-1.0) + 0.75).abs() < 1e-6);
+}
