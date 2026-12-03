@@ -86,3 +86,33 @@ impl BodyRot {
             .map(|d| Self { dcm_nb: d.0 })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identity_and_euler_roundtrip() {
+        let id = BodyRot::identity();
+        assert!(id.is_orthonormal());
+        assert!((id.det() - 1.0).abs() < 1e-6);
+
+        let rot = BodyRot::from_euler(0.2, -0.3, 0.7).unwrap();
+        assert!(rot.is_orthonormal());
+        let (r, p, y) = rot.to_euler().unwrap();
+        assert!((r - 0.2).abs() < 1e-5);
+        assert!((p + 0.3).abs() < 1e-5);
+        assert!((y - 0.7).abs() < 1e-5);
+    }
+
+    #[test]
+    fn rotate_roundtrip_preserves_vector() {
+        let rot = BodyRot::from_euler(0.4, 0.1, -0.5).unwrap();
+        let v_ned = [1.5, -2.0, 3.25];
+        let v_body = rot.rotate_ned_to_body(v_ned).unwrap();
+        let back = rot.rotate_body_to_ned(v_body).unwrap();
+        for i in 0..3 {
+            assert!((back[i] - v_ned[i]).abs() < 1e-5);
+        }
+    }
+}
