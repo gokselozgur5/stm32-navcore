@@ -1,3 +1,23 @@
 //! Attitude interpolation delegating to canonical rotation slerp/nlerp.
 
 pub use crate::math::rotation::slerp::{nlerp as attitude_nlerp, slerp as attitude_slerp};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::math::Quaternion;
+
+    #[test]
+    fn slerp_endpoints_and_clamping() {
+        let a = Quaternion::identity();
+        let b = Quaternion::from_euler(0.0, 0.0, core::f32::consts::FRAC_PI_2);
+        let r0 = attitude_slerp(&a, &b, 0.0).unwrap();
+        let r_neg = attitude_slerp(&a, &b, -0.5).unwrap();
+        let r1 = attitude_slerp(&a, &b, 1.0).unwrap();
+        let r_over = attitude_slerp(&a, &b, 1.5).unwrap();
+        assert!((r0.w - a.w).abs() < 1e-6 && (r0.z - a.z).abs() < 1e-6);
+        assert!((r_neg.w - a.w).abs() < 1e-6);
+        assert!((r1.w - b.w).abs() < 1e-6 && (r1.z - b.z).abs() < 1e-6);
+        assert!((r_over.z - b.z).abs() < 1e-6);
+    }
+}
