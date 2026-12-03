@@ -26,3 +26,11 @@ fn pressure_and_density_altitude_at_sea_level_are_zero() {
     assert!(pressure_altitude(STANDARD_PRESSURE_PA).unwrap().abs() < 1e-2);
     assert!(density_altitude(STANDARD_PRESSURE_PA, STANDARD_TEMP_K).unwrap().abs() < 1e-2);
 }
+
+use stm32_navcore::airdata::airspeed::{equivalent_airspeed, true_airspeed};
+
+#[test]
+fn tas_and_eas_reject_invalid_inputs() {
+    assert!(true_airspeed(-1.0, STANDARD_PRESSURE_PA, STANDARD_TEMP_K).is_err());
+    assert!(equivalent_airspeed(20.0, 0.0).is_err());
+}
