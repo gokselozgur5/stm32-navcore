@@ -53,4 +53,10 @@ mod tests {
         let err = CanFrame20B::new(CanFrame20B::MAX_EXT_ID + 1, 8, [0; 8]).unwrap_err();
         assert_eq!(err, ProtocolError::InvalidCanId);
     }
+
+    #[test]
+    fn can_frame_rejects_invalid_dlc() {
+        let err = CanFrame20B::new(0x100, CanFrame20B::MAX_DLC + 1, [0; 8]).unwrap_err();
+        assert_eq!(err, ProtocolError::InvalidCanDlc);
+    }
 }
