@@ -10,3 +10,11 @@ fn air_density_and_speed_of_sound_match_standard_sea_level() {
     let a = speed_of_sound(STANDARD_TEMP_K).unwrap();
     assert!((a - STANDARD_SPEED_OF_SOUND_MPS).abs() < 0.1);
 }
+
+use stm32_navcore::airdata::airspeed::{calibrated_airspeed, incompressible_ias};
+
+#[test]
+fn ias_and_cas_are_zero_at_zero_differential_pressure() {
+    assert_eq!(incompressible_ias(0.0).unwrap(), 0.0);
+    assert_eq!(calibrated_airspeed(0.0).unwrap(), 0.0);
+}
