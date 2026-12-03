@@ -121,3 +121,24 @@ where
     }
     Ok(y)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rk4_scalar_rejects_invalid_inputs() {
+        assert_eq!(rk4_step_scalar(f32::NAN, 1.0, 0.1, |_, y| y), Err(Rk4Error::NonFinite));
+        assert_eq!(rk4_step_scalar(0.0, f32::INFINITY, 0.1, |_, y| y), Err(Rk4Error::NonFinite));
+        assert_eq!(rk4_step_scalar(0.0, 1.0, 0.0, |_, y| y), Err(Rk4Error::InvalidTimeStep));
+        assert_eq!(rk4_step_scalar(0.0, 1.0, -0.1, |_, y| y), Err(Rk4Error::InvalidTimeStep));
+        assert_eq!(rk4_step_scalar(0.0, 1.0, 0.1, |_, _| f32::NAN), Err(Rk4Error::NonFinite));
+    }
+
+    #[test]
+    fn rk4_scalar_integrates_exponential() {
+        let y1 = rk4_step_scalar(0.0, 1.0, 0.1, |_, y| y).unwrap();
+        let expected = 0.1_f32.exp();
+        assert!((y1 - expected).abs() < 1e-6);
+    }
+}
