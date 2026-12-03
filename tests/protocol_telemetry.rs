@@ -53,3 +53,16 @@ fn nav_telemetry_serialize_raw_encodes_timestamp_and_status() {
     assert_eq!(&raw[0..4], &[0x01, 0x02, 0x03, 0x04]);
     assert_eq!(raw[40], 0xAB);
 }
+
+#[test]
+fn nav_telemetry_serialize_raw_rejects_nonfinite_float() {
+    let pkt = NavTelemetry {
+        timestamp_ms: 42,
+        pos_ned_m: [0.0, f32::NEG_INFINITY, 0.0],
+        vel_ned_mps: [0.0; 3],
+        euler_rad: [0.0; 3],
+        status: 0,
+    };
+    let mut raw = [0u8; NavTelemetry::RAW_SIZE];
+    assert_eq!(pkt.serialize_raw(&mut raw), Err(ProtocolError::NonFiniteFloat));
+}
