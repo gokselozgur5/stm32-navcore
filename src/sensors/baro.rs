@@ -128,4 +128,13 @@ mod tests {
         assert_eq!(compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, -300.0), Err(BaroError::Temperature));
         assert_eq!(compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, f32::NAN), Err(BaroError::Temperature));
     }
+
+    #[test]
+    fn baro_filter_smooths_and_rejects_spikes() {
+        let mut f = BaroFilter::new(0.5, 2.0, 2);
+        assert_eq!(f.update(f32::NAN), None);
+        assert_eq!(f.update(100.0), Some(100.0));
+        assert_eq!(f.update(101.0), Some(100.5));
+        assert_eq!(f.update(110.0), None);
+    }
 }
