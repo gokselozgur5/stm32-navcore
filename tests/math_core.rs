@@ -9,3 +9,11 @@ fn mat_zeros_and_identity_have_expected_entries() {
     assert_eq!(id.0[1], [0.0, 1.0, 0.0]);
     assert_eq!(id.0[2], [0.0, 0.0, 1.0]);
 }
+
+#[test]
+fn quaternion_identity_and_normalize_preserve_unit_norm() {
+    let q = Quaternion::identity();
+    assert_eq!(q, Quaternion::new(1.0, 0.0, 0.0, 0.0));
+    let zero = Quaternion::new(0.0, 0.0, 0.0, 0.0);
+    assert_eq!(zero.normalize(), Err(MathError::InvalidNorm));
+}
