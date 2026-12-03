@@ -250,3 +250,16 @@ pub fn compute_coordinated_turn(
         centripetal_accel_mps2: a_c,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turn_rate_rad_and_deg_consistency() {
+        let rate_rad = turn_rate_rad_s(50.0, 0.5, STANDARD_GRAVITY_MPS2).unwrap();
+        let rate_deg = turn_rate_deg_s(50.0, 0.5 * RAD_TO_DEG, STANDARD_GRAVITY_MPS2).unwrap();
+        assert!((rate_rad * RAD_TO_DEG - rate_deg).abs() < 1e-4);
+        assert!(rate_rad > 0.0);
+    }
+}
