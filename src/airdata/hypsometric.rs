@@ -389,4 +389,19 @@ mod tests {
             Err(HypsometricError::InvalidLapseRate)
         );
     }
+
+    #[test]
+    fn test_isothermal_and_sea_level_invariants() {
+        let alt_zero = hypsometric_altitude(
+            STANDARD_SEA_LEVEL_PRESSURE_PA,
+            STANDARD_SEA_LEVEL_PRESSURE_PA,
+            STANDARD_SEA_LEVEL_TEMP_K,
+            STANDARD_LAPSE_RATE_K_PER_M,
+        )
+        .unwrap();
+        assert!(alt_zero.abs() < 1e-4);
+
+        let iso = hypsometric_altitude(50000.0, 100000.0, 250.0, 0.0).unwrap();
+        assert!(iso > 5000.0 && iso < 5200.0);
+    }
 }
