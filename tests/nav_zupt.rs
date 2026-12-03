@@ -23,3 +23,34 @@ fn zupt_detector_rejects_small_window() {
         ZuptError::InvalidWindowSize
     );
 }
+
+#[test]
+fn zupt_detector_transitions_from_candidate_to_confirmed() {
+    let mut cfg = ZuptConfig::default();
+    cfg.min_stance_samples = 3;
+    let mut det = ZuptDetector::<4>::new(cfg).unwrap();
+
+    for _ in 0..3 {
+        let _ = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    }
+    let is_stance = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    assert!(!is_stance);
+    assert_eq!(det.metrics().phase, StancePhase::StanceCandidate);
+
+    let _ = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    let is_stance = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    assert!(is_stance);
+    assert_eq!(det.metrics().phase, StancePhase::StanceConfirmed);
+}
+
+#[test]
+fn zupt_detector_detects_motion_on_high_gyro() {
+    let mut cfg = ZuptConfig::default();
+    cfg.min_stance_samples = 2;
+    let mut det = ZuptDetector::<4>::new(cfg).unwrap();
+    let _ = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    let _ = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    let is_stance = det.update([0.0, 0.0, 9.80665], [0.5, 0.0, 0.0]).unwrap();
+    assert!(!is_stance);
+    assert_eq!(det.metrics().phase, StancePhase::Moving);
+}
