@@ -46,3 +46,13 @@ fn calculate_innovation_computes_vector_and_norm() {
     assert!((innov[2] - 0.0).abs() < 1e-6);
     assert!((norm - 5.0).abs() < 1e-6);
 }
+
+#[test]
+fn fuse_velocity_step_blends_and_gates_outliers() {
+    let fused = fuse_velocity_step([1.0, 0.0, 0.0], [3.0, 0.0, 0.0], 0.5, 5.0).unwrap();
+    assert!((fused[0] - 2.0).abs() < 1e-6);
+    assert_eq!(
+        fuse_velocity_step([0.0, 0.0, 0.0], [10.0, 0.0, 0.0], 0.5, 5.0).unwrap_err(),
+        VelDampingError::InnovationGateExceeded
+    );
+}
