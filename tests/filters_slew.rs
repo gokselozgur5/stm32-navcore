@@ -39,3 +39,12 @@ fn slew_rate_limiter_clamps_positive_and_negative_steps() {
     assert!((limiter.update(-10.0) - 2.0).abs() < 1e-6);
     assert!((limiter.update(1.5) - 1.5).abs() < 1e-6);
 }
+
+#[test]
+fn slew_rate_limiter_reset_reinitializes_state() {
+    let mut limiter = SlewRateLimiter::new(5.0, 0.1).unwrap();
+    assert!((limiter.update(10.0) - 10.0).abs() < 1e-6);
+    assert!((limiter.update(20.0) - 10.5).abs() < 1e-6);
+    limiter.reset();
+    assert!((limiter.update(-15.0) + 15.0).abs() < 1e-6);
+}
