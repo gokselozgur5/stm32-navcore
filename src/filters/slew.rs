@@ -135,4 +135,11 @@ mod tests {
         assert!((limiter.update(1.5) - 1.5).abs() < 1e-6);
         assert!((limiter.update(1.2) - 1.2).abs() < 1e-6);
     }
+
+    #[test]
+    fn symmetric_deadband_zero_threshold_is_identity() {
+        let db = SymmetricDeadband::new(0.0).unwrap();
+        assert!((db.apply(0.42) - 0.42).abs() < 1e-6);
+        assert!((db.apply(-0.42) + 0.42).abs() < 1e-6);
+    }
 }
