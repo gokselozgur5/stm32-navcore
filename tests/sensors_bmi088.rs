@@ -24,3 +24,11 @@ fn bmi088_accel_register_addresses_match_spec() {
     assert_eq!(AccelRegister::AccelRange as u8, 0x41);
     assert_eq!(AccelRegister::Softreset as u8, 0x7E);
 }
+
+#[test]
+fn bmi088_gyro_register_addresses_match_spec() {
+    assert_eq!(GyroRegister::ChipId as u8, 0x00);
+    assert_eq!(GyroRegister::RateXlsb as u8, 0x02);
+    assert_eq!(GyroRegister::Range as u8, 0x0F);
+    assert_eq!(GyroRegister::Softreset as u8, 0x14);
+}
