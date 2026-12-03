@@ -120,4 +120,12 @@ mod tests {
         assert!(BaroMeasurement::from_pressure(0.0, ISA_SEA_LEVEL_HPA, 0.25).is_err());
         assert!(BaroMeasurement::from_pressure(f32::NAN, ISA_SEA_LEVEL_HPA, 0.25).is_err());
     }
+
+    #[test]
+    fn compensated_altitude_handles_isa_and_invalid_temp() {
+        let alt = compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, 15.0).unwrap();
+        assert!(alt > 900.0 && alt < 1100.0);
+        assert_eq!(compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, -300.0), Err(BaroError::Temperature));
+        assert_eq!(compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, f32::NAN), Err(BaroError::Temperature));
+    }
 }
