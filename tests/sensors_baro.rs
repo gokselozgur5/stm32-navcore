@@ -52,3 +52,12 @@ fn baro_filter_initializes_and_smooths_within_gate() {
     let next = filter.update(102.0).expect("within gate should update");
     assert!((next - 101.0).abs() < 1e-5);
 }
+
+#[test]
+fn baro_filter_rejects_spike_and_accepts_sustained_jump() {
+    let mut filter = BaroFilter::new(0.5, 5.0, 2);
+    assert_eq!(filter.update(100.0), Some(100.0));
+    assert_eq!(filter.update(120.0), None);
+    assert_eq!(filter.update(120.0), None);
+    assert_eq!(filter.update(120.0), Some(120.0));
+}
