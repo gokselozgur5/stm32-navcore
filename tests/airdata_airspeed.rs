@@ -18,3 +18,11 @@ fn ias_and_cas_are_zero_at_zero_differential_pressure() {
     assert_eq!(incompressible_ias(0.0).unwrap(), 0.0);
     assert_eq!(calibrated_airspeed(0.0).unwrap(), 0.0);
 }
+
+use stm32_navcore::airdata::airspeed::{density_altitude, pressure_altitude};
+
+#[test]
+fn pressure_and_density_altitude_at_sea_level_are_zero() {
+    assert!(pressure_altitude(STANDARD_PRESSURE_PA).unwrap().abs() < 1e-2);
+    assert!(density_altitude(STANDARD_PRESSURE_PA, STANDARD_TEMP_K).unwrap().abs() < 1e-2);
+}
