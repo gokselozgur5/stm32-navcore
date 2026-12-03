@@ -75,4 +75,16 @@ mod tests {
         let anti = haversine(0.0, 0.0, 0.0, core::f64::consts::PI).unwrap();
         assert!((anti.distance_m - core::f64::consts::PI * EARTH_RADIUS_M).abs() < 1e-3);
     }
+
+    #[test]
+    fn haversine_is_symmetric_and_cardinal() {
+        let ab = haversine(0.1, 0.2, 0.4, 0.8).unwrap();
+        let ba = haversine(0.4, 0.8, 0.1, 0.2).unwrap();
+        assert!((ab.distance_m - ba.distance_m).abs() < 1e-6);
+
+        let north = haversine(0.0, 0.0, 0.1, 0.0).unwrap();
+        assert!(north.bearing_rad.abs() < 1e-9);
+        let east = haversine(0.0, 0.0, 0.0, 0.1).unwrap();
+        assert!((east.bearing_rad - core::f64::consts::FRAC_PI_2).abs() < 1e-9);
+    }
 }
