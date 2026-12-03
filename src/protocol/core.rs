@@ -35,3 +35,16 @@ impl NavTelemetry {
     // ... I'll copy the NavTelemetry impl ...
 }
 // ... and the CRC/COBS functions ...
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn can_frame_valid_construction() {
+        let frame = CanFrame20B::new(0x123, 8, [1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
+        assert_eq!(frame.id, 0x123);
+        assert_eq!(frame.dlc, 8);
+        assert_eq!(frame.data[0], 1);
+    }
+}
