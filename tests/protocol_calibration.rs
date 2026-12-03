@@ -29,3 +29,13 @@ fn calibration_block_serialize_deserialize_roundtrip() {
     let decoded = CalibrationBlock::deserialize(&buf).unwrap();
     assert_eq!(decoded, block);
 }
+
+#[test]
+fn calibration_block_rejects_small_buffer_on_serialize() {
+    let block = CalibrationBlock::default_calibrated();
+    let mut small = [0u8; CalibrationBlock::TOTAL_SIZE - 1];
+    assert_eq!(
+        block.serialize(&mut small).unwrap_err(),
+        ProtocolError::BufferTooSmall
+    );
+}
