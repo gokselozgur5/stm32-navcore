@@ -1,0 +1,18 @@
+use stm32_navcore::sensors::bmi088::{
+    AccelRange, AccelRegister, Bmi088Error, GyroRegister, BMI088_ACCEL_CHIP_ID,
+    BMI088_GYRO_CHIP_ID,
+};
+
+#[test]
+fn bmi088_chip_ids_match_datasheet() {
+    assert_eq!(BMI088_ACCEL_CHIP_ID, 0x1E);
+    assert_eq!(BMI088_GYRO_CHIP_ID, 0x0F);
+}
+
+#[test]
+fn bmi088_accel_range_max_g_values() {
+    assert!((AccelRange::Range3g.max_g() - 3.0).abs() < 1e-6);
+    assert!((AccelRange::Range6g.max_g() - 6.0).abs() < 1e-6);
+    assert!((AccelRange::Range12g.max_g() - 12.0).abs() < 1e-6);
+    assert!((AccelRange::Range24g.max_g() - 24.0).abs() < 1e-6);
+}
