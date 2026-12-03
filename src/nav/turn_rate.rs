@@ -278,4 +278,11 @@ mod tests {
         assert!((aero.centripetal_accel_mps2 - STANDARD_GRAVITY_MPS2).abs() < 1e-3);
         assert!(aero.radius_m > 0.0);
     }
+
+    #[test]
+    fn turn_rate_bank_angle_limits() {
+        assert_eq!(turn_rate_rad_s(50.0, MAX_BANK_ANGLE_RAD + 0.05, STANDARD_GRAVITY_MPS2), Err(TurnRateError::BankAngleOutOfRange));
+        assert_eq!(turn_rate_rad_s(50.0, -MAX_BANK_ANGLE_RAD - 0.05, STANDARD_GRAVITY_MPS2), Err(TurnRateError::BankAngleOutOfRange));
+        assert!((turn_rate_rad_s(50.0, 0.0, STANDARD_GRAVITY_MPS2).unwrap()).abs() < 1e-7);
+    }
 }
