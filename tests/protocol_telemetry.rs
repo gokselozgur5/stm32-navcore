@@ -19,3 +19,22 @@ fn can_frame_rejects_out_of_range_id_and_dlc() {
         Err(ProtocolError::InvalidCanDlc)
     );
 }
+
+use stm32_navcore::protocol::NavTelemetry;
+
+#[test]
+fn nav_telemetry_validate_finite_rejects_nan_and_inf() {
+    let mut pkt = NavTelemetry {
+        timestamp_ms: 100,
+        pos_ned_m: [1.0, 2.0, 3.0],
+        vel_ned_mps: [0.1, 0.2, 0.3],
+        euler_rad: [0.0, 0.0, 1.5],
+        status: 1,
+    };
+    assert!(pkt.validate_finite().is_ok());
+    pkt.pos_ned_m[1] = f32::NAN;
+    assert_eq!(pkt.validate_finite(), Err(ProtocolError::NonFiniteFloat));
+    pkt.pos_ned_m[1] = 2.0;
+    pkt.euler_rad[2] = f32::INFINITY;
+    assert_eq!(pkt.validate_finite(), Err(ProtocolError::NonFiniteFloat));
+}
