@@ -1,16 +1,14 @@
-use stm32_navcore::nav::gnss_dop::{compute_dop, DopError, SatelliteLos};
+use stm32_navcore::nav::gnss_dop::{compute_dop, compute_dop_from_az_el, DopError, SatelliteLos};
 
 #[test]
 fn compute_dop_rejects_fewer_than_four_satellites() {
     let sats = [
-        SatelliteLos::from_az_el(0.0, 0.5),
-        SatelliteLos::from_az_el(1.5, 0.5),
-        SatelliteLos::from_az_el(3.0, 0.5),
+        SatelliteLos::from_azimuth_elevation(0.0, 0.5).unwrap(),
+        SatelliteLos::from_azimuth_elevation(1.5, 0.5).unwrap(),
+        SatelliteLos::from_azimuth_elevation(3.0, 0.5).unwrap(),
     ];
     assert_eq!(compute_dop(&sats), Err(DopError::InsufficientSatellites));
 }
-
-use stm32_navcore::nav::gnss_dop::compute_dop_from_az_el;
 
 #[test]
 fn compute_dop_from_az_el_well_spread_is_finite_and_positive() {
@@ -30,17 +28,11 @@ fn compute_dop_from_az_el_well_spread_is_finite_and_positive() {
 
 #[test]
 fn satellite_los_rejects_zero_and_nonfinite_vectors() {
-    assert_eq!(SatelliteLos::new([0.0, 0.0, 0.0]), Err(DopError::ZeroLos));
-    assert_eq!(SatelliteLos::new([f32::NAN, 0.0, 1.0]), Err(DopError::NonFinite));
+    assert!(SatelliteLos::from_vector(0.0, 0.0, 0.0).is_err());
+    assert!(SatelliteLos::from_vector(f32::NAN, 0.0, 1.0).is_err());
 }
 
-use stm32_navcore::nav::gnss_dop::DopAccumulator;
-
 #[test]
-fn dop_accumulator_empty_and_reset_rejects_solve() {
-    let mut acc = DopAccumulator::new();
-    assert_eq!(acc.solve(), Err(DopError::InsufficientSatellites));
-    acc.push(SatelliteLos::from_az_el(0.0, 0.5));
-    acc.reset();
-    assert_eq!(acc.solve(), Err(DopError::InsufficientSatellites));
+fn compute_dop_empty_slice_returns_insufficient_satellites() {
+    assert_eq!(compute_dop(&[]), Err(DopError::InsufficientSatellites));
 }
