@@ -9,3 +9,21 @@ fn compute_dop_rejects_fewer_than_four_satellites() {
     ];
     assert_eq!(compute_dop(&sats), Err(DopError::InsufficientSatellites));
 }
+
+use stm32_navcore::nav::gnss_dop::compute_dop_from_az_el;
+
+#[test]
+fn compute_dop_from_az_el_well_spread_is_finite_and_positive() {
+    let sats = [
+        (0.0, 0.3),
+        (1.57, 0.4),
+        (3.14, 0.35),
+        (4.71, 0.45),
+        (0.8, 1.3),
+    ];
+    let dop = compute_dop_from_az_el(&sats).expect("well-spread 5-sat constellation should solve");
+    assert!(dop.gdop.is_finite() && dop.gdop > 0.0);
+    assert!(dop.pdop.is_finite() && dop.pdop > 0.0);
+    assert!(dop.hdop.is_finite() && dop.hdop > 0.0);
+    assert!(dop.vdop.is_finite() && dop.vdop > 0.0);
+}
