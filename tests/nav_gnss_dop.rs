@@ -27,3 +27,9 @@ fn compute_dop_from_az_el_well_spread_is_finite_and_positive() {
     assert!(dop.hdop.is_finite() && dop.hdop > 0.0);
     assert!(dop.vdop.is_finite() && dop.vdop > 0.0);
 }
+
+#[test]
+fn satellite_los_rejects_zero_and_nonfinite_vectors() {
+    assert_eq!(SatelliteLos::new([0.0, 0.0, 0.0]), Err(DopError::ZeroLos));
+    assert_eq!(SatelliteLos::new([f32::NAN, 0.0, 1.0]), Err(DopError::NonFinite));
+}
