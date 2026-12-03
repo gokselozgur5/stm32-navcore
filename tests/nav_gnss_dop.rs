@@ -33,3 +33,14 @@ fn satellite_los_rejects_zero_and_nonfinite_vectors() {
     assert_eq!(SatelliteLos::new([0.0, 0.0, 0.0]), Err(DopError::ZeroLos));
     assert_eq!(SatelliteLos::new([f32::NAN, 0.0, 1.0]), Err(DopError::NonFinite));
 }
+
+use stm32_navcore::nav::gnss_dop::DopAccumulator;
+
+#[test]
+fn dop_accumulator_empty_and_reset_rejects_solve() {
+    let mut acc = DopAccumulator::new();
+    assert_eq!(acc.solve(), Err(DopError::InsufficientSatellites));
+    acc.push(SatelliteLos::from_az_el(0.0, 0.5));
+    acc.reset();
+    assert_eq!(acc.solve(), Err(DopError::InsufficientSatellites));
+}
