@@ -137,4 +137,13 @@ mod tests {
         assert_eq!(f.update(101.0), Some(100.5));
         assert_eq!(f.update(110.0), None);
     }
+
+    #[test]
+    fn baro_filter_accepts_sustained_jump_after_max_rejects() {
+        let mut f = BaroFilter::new(0.5, 2.0, 2);
+        assert_eq!(f.update(100.0), Some(100.0));
+        assert_eq!(f.update(110.0), None);
+        assert_eq!(f.update(110.0), None);
+        assert_eq!(f.update(110.0), Some(110.0));
+    }
 }
