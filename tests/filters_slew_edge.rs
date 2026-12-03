@@ -8,14 +8,15 @@ fn slew_rate_limiter_rejects_invalid_rate() {
 
 #[test]
 fn slew_rate_limiter_clamps_rising_and_falling_steps() {
-    let mut lim = SlewRateLimiter::new(1.0, 0.0).unwrap();
+    let mut lim = SlewRateLimiter::new(1.0, 1.0).unwrap();
+    assert!((lim.update(0.0) - 0.0).abs() < 1e-6);
     assert!((lim.update(50.0) - 1.0).abs() < 1e-6);
     assert!((lim.update(-50.0) - 0.0).abs() < 1e-6);
 }
 
 #[test]
 fn slew_rate_limiter_reset_clears_state() {
-    let mut lim = SlewRateLimiter::new(1.0, 0.0).unwrap();
+    let mut lim = SlewRateLimiter::new(1.0, 1.0).unwrap();
     lim.update(50.0);
     lim.reset();
     assert!((lim.update(42.0) - 42.0).abs() < 1e-6);
