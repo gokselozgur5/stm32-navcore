@@ -270,4 +270,12 @@ mod tests {
         assert_eq!(turn_rate_rad_s(50.0, 0.3, 0.0), Err(TurnRateError::InvalidGravity));
         assert_eq!(turn_rate_rad_s(f32::NAN, 0.3, STANDARD_GRAVITY_MPS2), Err(TurnRateError::NonFinite));
     }
+
+    #[test]
+    fn coordinated_turn_aerodynamics_values() {
+        let aero = compute_coordinated_turn(60.0, core::f32::consts::FRAC_PI_4, STANDARD_GRAVITY_MPS2).unwrap();
+        assert!((aero.load_factor - core::f32::consts::SQRT_2).abs() < 1e-4);
+        assert!((aero.centripetal_accel_mps2 - STANDARD_GRAVITY_MPS2).abs() < 1e-3);
+        assert!(aero.radius_m > 0.0);
+    }
 }
