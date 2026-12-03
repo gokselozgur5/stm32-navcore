@@ -20,3 +20,24 @@ fn baro_measurement_rejects_nonpositive_pressure() {
         Err(MathError::InvalidInput)
     );
 }
+
+use stm32_navcore::sensors::baro::{compensated_altitude_m, BaroError};
+
+#[test]
+fn compensated_altitude_rejects_invalid_temperature() {
+    assert_eq!(
+        compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, -273.15),
+        Err(BaroError::Temperature)
+    );
+    assert_eq!(
+        compensated_altitude_m(900.0, ISA_SEA_LEVEL_HPA, f32::NAN),
+        Err(BaroError::Temperature)
+    );
+}
+
+#[test]
+fn compensated_altitude_isa_temp_matches_uncompensated() {
+    let alt = compensated_altitude_m(1013.25, ISA_SEA_LEVEL_HPA, 15.0)
+        .expect("ISA sea-level should succeed");
+    assert!(alt.abs() < 1e-4);
+}
