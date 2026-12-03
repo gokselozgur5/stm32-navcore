@@ -14,3 +14,11 @@ fn slew_rate_limiter_clamps_rising_and_falling_steps() {
     assert!((lim.update(50.0, 0.1).unwrap() - 1.0).abs() < 1e-6);
     assert!((lim.update(-50.0, 0.2).unwrap() - (-1.0)).abs() < 1e-6);
 }
+
+#[test]
+fn slew_rate_limiter_reset_restores_output() {
+    let mut lim = SlewRateLimiter::new(10.0, 0.0).unwrap();
+    lim.update(50.0, 0.1).unwrap();
+    lim.reset(42.0);
+    assert!((lim.update(42.0, 0.1).unwrap() - 42.0).abs() < 1e-6);
+}
