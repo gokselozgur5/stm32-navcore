@@ -1,0 +1,12 @@
+use stm32_navcore::airdata::airspeed::{
+    air_density, speed_of_sound, STANDARD_DENSITY_KG_M3, STANDARD_PRESSURE_PA,
+    STANDARD_SPEED_OF_SOUND_MPS, STANDARD_TEMP_K,
+};
+
+#[test]
+fn air_density_and_speed_of_sound_match_standard_sea_level() {
+    let rho = air_density(STANDARD_PRESSURE_PA, STANDARD_TEMP_K).unwrap();
+    assert!((rho - STANDARD_DENSITY_KG_M3).abs() < 1e-3);
+    let a = speed_of_sound(STANDARD_TEMP_K).unwrap();
+    assert!((a - STANDARD_SPEED_OF_SOUND_MPS).abs() < 0.1);
+}
