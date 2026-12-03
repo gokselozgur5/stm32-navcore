@@ -54,3 +54,19 @@ pub fn initial_bearing_deg(
     let deg = brng_rad * (180.0 / PI);
     Ok(if deg >= 360.0 { 0.0 } else { deg })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bearing_validates_and_computes_cardinals() {
+        assert_eq!(initial_bearing_rad(f32::NAN, 0.0, 0.0, 0.0), Err(GeoError::NonFinite));
+        assert_eq!(initial_bearing_deg(91.0, 0.0, 0.0, 0.0), Err(GeoError::InvalidLatitude));
+
+        assert!((initial_bearing_deg(0.0, 0.0, 10.0, 0.0).unwrap() - 0.0).abs() < 1e-4);
+        assert!((initial_bearing_deg(0.0, 0.0, 0.0, 10.0).unwrap() - 90.0).abs() < 1e-4);
+        assert!((initial_bearing_deg(10.0, 0.0, 0.0, 0.0).unwrap() - 180.0).abs() < 1e-4);
+        assert!((initial_bearing_deg(0.0, 10.0, 0.0, 0.0).unwrap() - 270.0).abs() < 1e-4);
+    }
+}
