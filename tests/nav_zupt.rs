@@ -67,3 +67,16 @@ fn zupt_detector_reset_clears_stance_state() {
     det.reset();
     assert_eq!(det.metrics().phase, StancePhase::Moving);
 }
+
+#[test]
+fn zupt_detector_rejects_non_finite_samples() {
+    let mut det = ZuptDetector::<4>::new(ZuptConfig::default()).unwrap();
+    assert_eq!(
+        det.update([f32::NAN, 0.0, 9.8], [0.0, 0.0, 0.0]).unwrap_err(),
+        ZuptError::NonFinite
+    );
+    assert_eq!(
+        det.update([0.0, 0.0, 9.8], [0.0, f32::INFINITY, 0.0]).unwrap_err(),
+        ZuptError::NonFinite
+    );
+}
