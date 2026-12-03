@@ -31,3 +31,12 @@ fn pressure_hpa_to_altitude_m_rejects_nonpositive_inputs() {
         Err(MathError::InvalidPressure)
     );
 }
+
+use stm32_navcore::math::tilt_compensated_yaw;
+
+#[test]
+fn tilt_compensated_yaw_level_north_is_zero() {
+    let yaw = tilt_compensated_yaw([1.0, 0.0, 0.0], 0.0, 0.0)
+        .expect("level north vector should succeed");
+    assert!(yaw.abs() < 1e-6);
+}
