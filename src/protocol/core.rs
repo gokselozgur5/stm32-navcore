@@ -59,4 +59,18 @@ mod tests {
         let err = CanFrame20B::new(0x100, CanFrame20B::MAX_DLC + 1, [0; 8]).unwrap_err();
         assert_eq!(err, ProtocolError::InvalidCanDlc);
     }
+
+    #[test]
+    fn nav_telemetry_construction_and_equality() {
+        let t1 = NavTelemetry {
+            timestamp_ms: 1000,
+            pos_ned_m: [1.0, 2.0, -3.0],
+            vel_ned_mps: [0.5, 0.0, -0.1],
+            euler_rad: [0.01, -0.02, 1.5],
+            status: 1,
+        };
+        let t2 = t1;
+        assert_eq!(t1, t2);
+        assert_eq!(t1.timestamp_ms, 1000);
+    }
 }
