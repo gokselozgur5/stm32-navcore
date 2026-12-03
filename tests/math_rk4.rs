@@ -17,3 +17,19 @@ fn rk4_step_scalar_integrates_exponential_ode() {
     let expected = libm::expf(1.0);
     assert!((y - expected).abs() < 1e-5);
 }
+
+#[test]
+fn rk4_step_scalar_rejects_invalid_inputs() {
+    assert_eq!(
+        rk4_step_scalar(0.0, 1.0, 0.0, |_, y| y).unwrap_err(),
+        Rk4Error::InvalidTimeStep
+    );
+    assert_eq!(
+        rk4_step_scalar(f32::NAN, 1.0, 0.1, |_, y| y).unwrap_err(),
+        Rk4Error::NonFinite
+    );
+    assert_eq!(
+        rk4_step_scalar(0.0, f32::INFINITY, 0.1, |_, y| y).unwrap_err(),
+        Rk4Error::NonFinite
+    );
+}
