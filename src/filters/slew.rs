@@ -91,3 +91,21 @@ impl SymmetricDeadband {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn slew_limiter_clamps_and_resets() {
+        assert_eq!(SlewRateLimiter::new(0.0, 0.1).unwrap_err(), SlewError::InvalidParameter);
+        assert_eq!(SlewRateLimiter::new(10.0, f32::NAN).unwrap_err(), SlewError::InvalidParameter);
+
+        let mut limiter = SlewRateLimiter::new(10.0, 0.1).unwrap();
+        assert!((limiter.update(5.0) - 5.0).abs() < 1e-6);
+        assert!((limiter.update(10.0) - 6.0).abs() < 1e-6);
+        assert!((limiter.update(0.0) - 5.0).abs() < 1e-6);
+        limiter.reset();
+        assert!((limiter.update(20.0) - 20.0).abs() < 1e-6);
+    }
+}
