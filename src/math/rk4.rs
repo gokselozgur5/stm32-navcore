@@ -141,4 +141,19 @@ mod tests {
         let expected = 0.1_f32.exp();
         assert!((y1 - expected).abs() < 1e-6);
     }
+
+    #[test]
+    fn rk4_vector_and_multistep_work() {
+        assert_eq!(rk4_integrate_scalar(0.0, 1.0, 0.1, 0, |_, y| y), Err(Rk4Error::ZeroStepCount));
+        let y10 = rk4_integrate_scalar(0.0, 1.0, 0.1, 10, |_, y| y).unwrap();
+        assert!((y10 - 1.0_f32.exp()).abs() < 1e-4);
+
+        let next = rk4_step(0.0, &[1.0, 0.0], 0.01, |_, s, out| {
+            out[0] = -s[1];
+            out[1] = s[0];
+        })
+        .unwrap();
+        assert!((next[0] - 0.01_f32.cos()).abs() < 1e-6);
+        assert!((next[1] - 0.01_f32.sin()).abs() < 1e-6);
+    }
 }
