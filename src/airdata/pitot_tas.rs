@@ -194,3 +194,19 @@ pub fn celsius_to_kelvin(temp_c: f32) -> Result<f32, PitotError> {
     }
     Ok(k)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn air_density_and_kelvin_validate_inputs() {
+        assert_eq!(celsius_to_kelvin(f32::NAN), Err(PitotError::NonFinite));
+        assert_eq!(celsius_to_kelvin(-300.0), Err(PitotError::InvalidTemperature));
+        assert!((celsius_to_kelvin(15.0).unwrap() - STANDARD_SEA_LEVEL_TEMP_K).abs() < 1e-4);
+
+        assert_eq!(air_density(0.0, 288.15), Err(PitotError::InvalidPressure));
+        let sigma = density_ratio(STANDARD_SEA_LEVEL_PRESSURE_PA, STANDARD_SEA_LEVEL_TEMP_K).unwrap();
+        assert!((sigma - 1.0).abs() < 1e-3);
+    }
+}
