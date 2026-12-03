@@ -209,4 +209,14 @@ mod tests {
         let sigma = density_ratio(STANDARD_SEA_LEVEL_PRESSURE_PA, STANDARD_SEA_LEVEL_TEMP_K).unwrap();
         assert!((sigma - 1.0).abs() < 1e-3);
     }
+
+    #[test]
+    fn ias_to_tas_scales_with_density() {
+        assert_eq!(ias_to_tas_with_density(-1.0, 1.225), Err(PitotError::NegativeAirspeed));
+        assert_eq!(ias_to_tas_with_density(20.0, 0.0), Err(PitotError::InvalidDensity));
+        let tas_sl = ias_to_tas_with_density(30.0, STANDARD_SEA_LEVEL_DENSITY_KG_M3).unwrap();
+        assert!((tas_sl - 30.0).abs() < 1e-5);
+        let tas_alt = ias_to_tas_with_density(30.0, STANDARD_SEA_LEVEL_DENSITY_KG_M3 * 0.25).unwrap();
+        assert!((tas_alt - 60.0).abs() < 1e-4);
+    }
 }
