@@ -107,3 +107,17 @@ impl BaroFilter {
         self.state
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn baro_measurement_sea_level_and_invalid_pressure() {
+        let m = BaroMeasurement::from_pressure(ISA_SEA_LEVEL_HPA, ISA_SEA_LEVEL_HPA, 0.25).unwrap();
+        assert!(m.altitude_m.abs() < 1e-4);
+        assert!((m.variance_m2 - 0.25).abs() < 1e-6);
+        assert!(BaroMeasurement::from_pressure(0.0, ISA_SEA_LEVEL_HPA, 0.25).is_err());
+        assert!(BaroMeasurement::from_pressure(f32::NAN, ISA_SEA_LEVEL_HPA, 0.25).is_err());
+    }
+}
