@@ -17,3 +17,15 @@ fn calibration_block_rejects_non_finite_fields() {
         ProtocolError::NonFiniteFloat
     );
 }
+
+#[test]
+fn calibration_block_serialize_deserialize_roundtrip() {
+    let mut block = CalibrationBlock::default_calibrated();
+    block.mag_hard_iron = [0.1, -0.2, 0.3];
+    block.gyro_bias_rps = [0.001, -0.002, 0.003];
+    let mut buf = [0u8; CalibrationBlock::TOTAL_SIZE];
+    let written = block.serialize(&mut buf).unwrap();
+    assert_eq!(written, CalibrationBlock::TOTAL_SIZE);
+    let decoded = CalibrationBlock::deserialize(&buf).unwrap();
+    assert_eq!(decoded, block);
+}
