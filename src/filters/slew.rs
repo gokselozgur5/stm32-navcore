@@ -127,4 +127,12 @@ mod tests {
         assert_eq!(SlewRateLimiter::new(-1.0, 0.1).unwrap_err(), SlewError::InvalidParameter);
         assert_eq!(SlewRateLimiter::new(10.0, -0.01).unwrap_err(), SlewError::InvalidParameter);
     }
+
+    #[test]
+    fn slew_limiter_passes_through_within_limit() {
+        let mut limiter = SlewRateLimiter::new(10.0, 0.1).unwrap();
+        assert!((limiter.update(1.0) - 1.0).abs() < 1e-6);
+        assert!((limiter.update(1.5) - 1.5).abs() < 1e-6);
+        assert!((limiter.update(1.2) - 1.2).abs() < 1e-6);
+    }
 }
