@@ -54,3 +54,16 @@ fn zupt_detector_detects_motion_on_high_gyro() {
     assert!(!is_stance);
     assert_eq!(det.metrics().phase, StancePhase::Moving);
 }
+
+#[test]
+fn zupt_detector_reset_clears_stance_state() {
+    let mut cfg = ZuptConfig::default();
+    cfg.min_stance_samples = 2;
+    let mut det = ZuptDetector::<4>::new(cfg).unwrap();
+    for _ in 0..5 {
+        let _ = det.update([0.0, 0.0, 9.80665], [0.0, 0.0, 0.0]).unwrap();
+    }
+    assert_eq!(det.metrics().phase, StancePhase::StanceConfirmed);
+    det.reset();
+    assert_eq!(det.metrics().phase, StancePhase::Moving);
+}
