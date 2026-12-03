@@ -32,3 +32,13 @@ fn bmi088_gyro_register_addresses_match_spec() {
     assert_eq!(GyroRegister::Range as u8, 0x0F);
     assert_eq!(GyroRegister::Softreset as u8, 0x14);
 }
+
+#[test]
+fn bmi088_error_variants_are_distinct() {
+    let e1 = Bmi088Error::InvalidChipId {
+        expected: BMI088_ACCEL_CHIP_ID,
+        actual: 0x00,
+    };
+    assert_ne!(e1, Bmi088Error::CommunicationError);
+    assert_ne!(Bmi088Error::SelfTestFailed, Bmi088Error::DataNotReady);
+}
