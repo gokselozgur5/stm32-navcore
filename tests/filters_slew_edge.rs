@@ -22,3 +22,11 @@ fn slew_rate_limiter_reset_restores_output() {
     lim.reset(42.0);
     assert!((lim.update(42.0, 0.1).unwrap() - 42.0).abs() < 1e-6);
 }
+
+#[test]
+fn symmetric_deadband_zeros_inside_and_shifts_outside() {
+    let db = SymmetricDeadband::new(1.5).unwrap();
+    assert_eq!(db.apply(1.0).unwrap(), 0.0);
+    assert!((db.apply(2.5).unwrap() - 1.0).abs() < 1e-6);
+    assert!((db.apply(-2.5).unwrap() - (-1.0)).abs() < 1e-6);
+}
