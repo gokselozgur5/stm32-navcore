@@ -108,4 +108,17 @@ mod tests {
         limiter.reset();
         assert!((limiter.update(20.0) - 20.0).abs() < 1e-6);
     }
+
+    #[test]
+    fn symmetric_deadband_handles_boundaries() {
+        assert_eq!(SymmetricDeadband::new(-0.1).unwrap_err(), SlewError::InvalidParameter);
+        assert_eq!(SymmetricDeadband::new(f32::INFINITY).unwrap_err(), SlewError::InvalidParameter);
+
+        let db = SymmetricDeadband::new(0.5).unwrap();
+        assert!((db.threshold() - 0.5).abs() < 1e-6);
+        assert!((db.apply(0.5) - 0.0).abs() < 1e-6);
+        assert!((db.apply(-0.5) - 0.0).abs() < 1e-6);
+        assert!((db.apply(1.25) - 0.75).abs() < 1e-6);
+        assert!((db.apply(-1.25) + 0.75).abs() < 1e-6);
+    }
 }
