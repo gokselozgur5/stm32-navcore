@@ -66,3 +66,24 @@ impl NotchFilter {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn notch_rejects_invalid_params_and_passes_dc() {
+        assert_eq!(NotchFilter::new(50.0, 0.0, 2.0).unwrap_err(), LowPassError::InvalidSampleInterval);
+        assert_eq!(NotchFilter::new(50.0, 0.01, 0.0).unwrap_err(), LowPassError::InvalidQ);
+        assert_eq!(NotchFilter::new(50.0, 0.01, 2.0).unwrap_err(), LowPassError::InvalidCutoffFrequency);
+
+        let mut notch = NotchFilter::new(20.0, 0.01, 4.0).unwrap();
+        let mut out = 0.0;
+        for _ in 0..200 {
+            out = notch.update(1.0);
+        }
+        assert!((out - 1.0).abs() < 1e-3);
+        notch.reset();
+        assert!(notch.set_frequency(25.0, 0.01, 5.0).is_ok());
+    }
+}
