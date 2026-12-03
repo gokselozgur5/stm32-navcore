@@ -95,4 +95,10 @@ mod tests {
         f.reset();
         assert!((f.update(2.0) - 2.0).abs() < 1e-6);
     }
+
+    #[test]
+    fn median_filter_default_constructs_empty() {
+        let mut f = MedianFilter::<3>::default();
+        assert!((f.update(7.5) - 7.5).abs() < 1e-6);
+    }
 }
